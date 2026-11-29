@@ -7,7 +7,7 @@ from .configureDB import settings
 from .database import client
 from .routes.invoices import router as invoices_router
 
-
+from backend.database import create_invoice_indexes
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
@@ -55,3 +55,5 @@ def health():
         "backend": "running",
         "mongodb": "connected"
     }
+
+create_invoice_indexes()

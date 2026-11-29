@@ -8,6 +8,8 @@ import hashlib
 from backend.database import invoices
 from backend.services.extraction import extract_invoice
 
+from backend.services.duplicates import check_duplicate
+
 
 router = APIRouter(
     prefix="/invoices",
@@ -91,9 +93,23 @@ def upload_invoice(file: UploadFile = File(...)):
 
     invoice["file_hash"] = file_hash
 
-    invoice["status"] = "PENDING"
-
     invoice["uploaded_at"] = datetime.now(timezone.utc)
+
+
+    # Check for duplicate invoice
+
+    duplicate_result = check_duplicate(invoice)
+
+    invoice["duplicate_details"] = duplicate_result
+
+
+    if duplicate_result["is_duplicate"]:
+
+        invoice["status"] = "DUPLICATE"
+
+    else:
+
+        invoice["status"] = "PENDING"
 
     # Step 8: Insert into MongoDB
 
