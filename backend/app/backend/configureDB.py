@@ -9,7 +9,11 @@ class Settings(BaseSettings):
 
     AI_SERVICE_URL: str = "http://localhost:8001"
 
-    FRONTEND_URL: str = "http://localhost:5173"
+    FRONTEND_URL: str = "http://localhost:3000"
+
+    GEMINI_API_KEY: str | None = None
+
+    GEMINI_MODEL: str = "gemini-2.5-flash"
 
     model_config = SettingsConfigDict(
         env_file=".env"

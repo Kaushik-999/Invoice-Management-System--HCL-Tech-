@@ -4,6 +4,7 @@ from pathlib import Path
 from datetime import datetime
 
 from backend.database import company_dataset
+from backend.models import CompanyRecord
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -106,6 +107,8 @@ def seed_company():
                 else str(row["Record_Note"])
             )
         }
+
+        document = CompanyRecord(**document).model_dump()
 
         company_dataset.update_one(
 

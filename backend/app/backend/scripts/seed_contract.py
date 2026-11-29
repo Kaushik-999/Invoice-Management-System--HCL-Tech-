@@ -1,4 +1,5 @@
 from backend.database import contract_rules
+from backend.models import ContractRules
 
 
 def seed_contract():
@@ -71,6 +72,8 @@ def seed_contract():
             )
         }
     }
+
+    document = ContractRules(**document).model_dump()
 
     contract_rules.create_index(
         "contract_id",

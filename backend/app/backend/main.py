@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .configureDB import settings
 from .database import client
 from .routes.invoices import router as invoices_router
+from .routes.reports import router as reports_router
 
 from backend.database import create_invoice_indexes
 @asynccontextmanager
@@ -27,6 +28,8 @@ app = FastAPI(
 )
 
 app.include_router(invoices_router)
+
+app.include_router(reports_router)
 
 
 app.add_middleware(

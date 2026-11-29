@@ -1,1 +1,15 @@
 backend/app/backend/data/
+
+# Secrets and local data
+.env
+backend/app/backend/uploads/
+
+# Frontend dependencies and build output
+node_modules/
+frontend/build/
+
+# Original frontend source (already copied into frontend/)
+Archive/
+archive/
+
+.DS_Store

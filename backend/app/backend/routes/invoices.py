@@ -10,6 +10,11 @@ from backend.services.extraction import extract_invoice
 
 from backend.services.duplicates import check_duplicate
 
+from backend.services import validation
+from backend.models import Invoice
+
+from pydantic import BaseModel
+
 
 router = APIRouter(
     prefix="/invoices",
@@ -111,7 +116,9 @@ def upload_invoice(file: UploadFile = File(...)):
 
         invoice["status"] = "PENDING"
 
-    # Step 8: Insert into MongoDB
+    # Step 8: Check the document against the Invoice model, then insert
+
+    invoice = Invoice(**invoice).model_dump()
 
     try:
 
@@ -141,7 +148,7 @@ def upload_invoice(file: UploadFile = File(...)):
 @router.get("")
 def get_all_invoices():
 
-    records = list(invoices.find())
+    records = list(invoices.find({}, {"raw_text": 0}).sort("_id", -1))
 
     for record in records:
 
@@ -151,3 +158,45 @@ def get_all_invoices():
         "count": len(records),
         "invoices": records
     }
+
+
+# ---------- Invoice detail, analysis and user actions ----------
+
+class ActionRequest(BaseModel):
+    performed_by: str = "Accounts Payable user"
+    comment: str | None = None
+    requested_documents: list[str] = []
+
+
+@router.get("/{invoice_id}")
+def get_invoice(invoice_id: str):
+    invoice = validation.get_invoice(invoice_id)
+    invoice["_id"] = str(invoice["_id"])
+    return invoice
+
+
+@router.post("/{invoice_id}/analyze")
+def analyze_invoice(invoice_id: str):
+    return validation.analyze_invoice(invoice_id)
+
+
+@router.get("/{invoice_id}/analysis")
+def get_analysis(invoice_id: str):
+    return validation.get_analysis(invoice_id)
+
+
+@router.post("/{invoice_id}/approve")
+def approve_invoice(invoice_id: str, body: ActionRequest = ActionRequest()):
+    return validation.approve_invoice(invoice_id, body.performed_by, body.comment)
+
+
+@router.post("/{invoice_id}/dispute")
+def raise_dispute(invoice_id: str, body: ActionRequest = ActionRequest()):
+    return validation.raise_dispute(invoice_id, body.performed_by, body.comment)
+
+
+@router.post("/{invoice_id}/review")
+def request_review(invoice_id: str, body: ActionRequest = ActionRequest()):
+    return validation.request_review(
+        invoice_id, body.performed_by, body.comment, body.requested_documents
+    )
