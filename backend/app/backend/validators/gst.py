@@ -16,7 +16,7 @@ def validate_gst(invoice, contract):
         "gst_percentage": rule["gst_percentage"]
     }
 
-    if abs(difference) < to_decimal("0.01"):
+    if abs(difference) <= 0:
         return result(
             "GST", "PASSED", "GST is correct.",
             clause=rule["description"],
